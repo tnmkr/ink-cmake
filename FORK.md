@@ -1,0 +1,87 @@
+# Ink CMake Fork
+
+This repository is a local-only fork of [google/ink](https://github.com/google/ink)
+being converted to build with CMake. The handwritten-notes application is a
+separate project and is not part of this repository.
+
+## Upstream pin
+
+- Upstream repository: https://github.com/google/ink.git
+- Upstream remote name: `upstream`
+- Upstream base commit: `ef0757237676496670018a211084ed5347533f3c`
+- Base commit subject: Replace legacy predicates in `FindLastTriangleContainingSegmentEnd`
+- Upstream module version: `1.1.0`
+- Fork branch: `cmake`
+- Fork status: local only (no personal GitHub remote configured)
+
+All upstream source files at the base commit are unchanged until later steps add
+CMake support.
+
+## Fork goal
+
+Provide a CMake-only build (CMake >= 3.28, C++20, Ninja, CMakePresets.json) for
+the Ink subset below, without requiring any Bazel command to configure, build,
+or test the fork. CMake files are added alongside upstream's Bazel files first;
+cleanup of Bazel-only files is deferred until the CMake build is green.
+
+## Verified v1 scope (at the base commit)
+
+Kept production packages:
+
+- `ink/types` and `ink/types/internal`
+- `ink/color`
+- `ink/geometry` and `ink/geometry/internal`, including the libtess2-backed
+  `tessellator` and `generic_tessellator` targets
+- `ink/brush` (non-JNI code, including
+  `internal/brush_family_internal_accessor.h`)
+- `ink/strokes`, `ink/strokes/input`, `ink/strokes/input/internal`,
+  `ink/strokes/internal` (including `brush_tip_extruder` and
+  `stroke_input_modeler`, but excluding `internal/jni`)
+- `ink/rendering/common`
+- `ink/rendering/opengl` (renderer and non-JNI helpers; excludes
+  `opengl_renderer_jni.cc`, `opengl_renderer_native.cc`,
+  `opengl_renderer_native.h`, and the `jni`/`cinterop` targets)
+
+Shader inputs kept from `ink/rendering/webgpu`:
+
+- `ink/rendering/webgpu/StrokeShader.wgsl`
+- the conversion logic in `ink/rendering/webgpu/wgsl_to_glsl_naga.rs`, to be
+  adapted into a small standalone Rust tool (not part of normal CMake builds)
+
+Dropped from the build:
+
+- `ink/storage` and all `.proto` usage/Protobuf
+- `ink/rendering/webgpu` C++ renderer and Dawn/Tint
+- `ink/rendering/metal`, `ink/rendering/skia`, `ink/rendering/android`
+- `ink/jni`, `ink/kmp`, all `*/internal/jni` packages
+- JNI/native renderer helpers
+- FuzzTest/fuzz tests, Google Benchmark/benchmarks
+- Emscripten, Skia, ICU, rules_rust/rules_go
+
+Test-only helpers that depend on storage/protobuf (for example
+`ink/geometry:mesh_test_helpers` and `ink/strokes/input:recorded_test_inputs`)
+are not ported. Tests that need storage, Protobuf, FuzzTest, benchmarks, or JNI
+will be excluded.
+
+## Dependency and toolchain pins
+
+- Abseil (`@abseil-cpp`): `20260526.0`
+- libtess2 (`@libtess2`): commit `446bae6dfb4c3efb43cb2764379574dcb4f0ee6c`
+  (kept for `ink/geometry:tessellator` and
+  `ink/geometry/internal:generic_tessellator`)
+- GoogleTest (`@googletest`): `1.17.0.bcr.2` (tests only)
+- Naga: `31.0.1`, features `glsl-out` and `wgsl-in`, no default features
+  (shader regeneration only)
+- Windows compiler baseline: MSVC
+- Android compile-check NDK: `27.0.12077973`
+- Linux verification: deferred (WSL or CI); required before v1 is complete
+
+## Fork modifications
+
+At this commit, the only fork change is the addition of this file.
+
+## License
+
+Upstream Ink is licensed under the Apache License, Version 2.0. See `LICENSE`.
+Upstream copyright headers are preserved, and new fork files should carry the
+same license notice where applicable.
