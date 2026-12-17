@@ -78,7 +78,10 @@ will be excluded.
 
 ## Fork modifications
 
-At this commit, the only fork change is the addition of this file.
+- Added this provenance file.
+- Added the standalone CMake skeleton (`CMakeLists.txt`, `CMakePresets.json`,
+  `tests/smoke_test.cc`) with Abseil supplied by `FetchContent`.
+- Updated `.gitignore` to ignore CMake build trees.
 
 ## License
 
