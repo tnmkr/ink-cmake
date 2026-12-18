@@ -82,6 +82,15 @@ will be excluded.
 - Added the standalone CMake skeleton (`CMakeLists.txt`, `CMakePresets.json`,
   `tests/smoke_test.cc`) with Abseil supplied by `FetchContent`.
 - Updated `.gitignore` to ignore CMake build trees.
+- Ported `ink/types` and `ink/color` to CMake as `ink::types` and `ink::color`,
+  with CTest GoogleTest targets. GoogleTest is fetched at tag `v1.17.0` for
+  tests only; Abseil test helpers are enabled when `INK_BUILD_TESTS=ON`.
+- Left upstream test files untouched. Fork-owned CMake copies
+  (`ink/types/duration_cmake_test.cc`, `ink/color/color_cmake_test.cc`, and
+  `ink/color/color_space_cmake_test.cc`) contain the regular GoogleTest cases
+  with FuzzTest-only cases and helpers removed. The color copy uses the literal
+  death-test pattern `Premultiplied` because GoogleTest's Windows simple-regex
+  engine does not support `[Pp]` character classes.
 
 ## License
 
