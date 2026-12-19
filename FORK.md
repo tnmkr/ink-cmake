@@ -14,8 +14,7 @@ separate project and is not part of this repository.
 - Fork branch: `cmake`
 - Fork status: local only (no personal GitHub remote configured)
 
-All upstream source files at the base commit are unchanged until later steps add
-CMake support.
+No upstream source or test file at the base commit has been modified.
 
 ## Fork goal
 
@@ -69,10 +68,10 @@ will be excluded.
 - libtess2 (`@libtess2`): commit `446bae6dfb4c3efb43cb2764379574dcb4f0ee6c`
   (kept for `ink/geometry:tessellator` and
   `ink/geometry/internal:generic_tessellator`)
-- GoogleTest (`@googletest`): `1.17.0.bcr.2` (tests only)
+- GoogleTest (`@googletest`): `1.17.0.bcr.2` (tests only; compiled as C++17)
 - Naga: `31.0.1`, features `glsl-out` and `wgsl-in`, no default features
   (shader regeneration only)
-- Windows compiler baseline: MSVC
+- Windows compiler baseline: clang-cl 22.1.6 with the MSVC toolchain/environment
 - Android compile-check NDK: `27.0.12077973`
 - Linux verification: deferred (WSL or CI); required before v1 is complete
 
@@ -92,8 +91,29 @@ will be excluded.
   death-test pattern `Premultiplied` because GoogleTest's Windows simple-regex
   engine does not support `[Pp]` character classes.
 
+- Switched the Windows CMake preset from `cl` (MSVC) to `clang-cl` for C and
+  C++ and enabled `/Zc:__cplusplus`. Fetched GoogleTest/GoogleMock targets are
+  compiled at their supported C++17 baseline (Ink targets remain C++20) to
+  avoid the clang 22 `-Wcharacter-conversion` warning becoming an error under
+  the GoogleTest `-Werror` setting.
+- Added libtess2 at commit `446bae6dfb4c3efb43cb2764379574dcb4f0ee6c` via
+  `FetchContent`. `cmake/libtess2` builds it as `ink::libtess2`; a checked-in
+  compatibility header supports Ink's upstream `libtess2/tesselator.h` include
+  without modifying Ink.
+- Ported `ink/geometry` and `ink/geometry/internal` as one combined
+  `ink::geometry` target because the two packages depend on each other; test
+  helpers are `ink::geometry_test_matchers` and
+  `ink::geometry_internal_test_matchers`. Upstream GoogleTest test files are
+  used unchanged where possible; the 15 mixed GoogleTest/FuzzTest files have
+  fork-owned `*_cmake_test.cc` copies with FuzzTest cases and helpers removed.
+  Tests requiring storage/protobuf test helpers, FuzzTest, or benchmarks are
+  excluded.
 ## License
 
 Upstream Ink is licensed under the Apache License, Version 2.0. See `LICENSE`.
 Upstream copyright headers are preserved, and new fork files should carry the
 same license notice where applicable.
+
+libtess2 is fetched at a pinned upstream commit and is distributed under the SGI
+Free Software License B; its upstream `LICENSE.txt` remains with the fetched
+source.

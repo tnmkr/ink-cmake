@@ -18,7 +18,7 @@
     },
     {
       "name": "windows-x64",
-      "displayName": "Windows x64 (MSVC, Ninja)",
+      "displayName": "Windows x64 (clang-cl, Ninja)",
       "inherits": "base",
       "condition": {
         "type": "equals",
@@ -26,7 +26,8 @@
         "rhs": "Windows"
       },
       "cacheVariables": {
-        "CMAKE_CXX_COMPILER": "cl"
+        "CMAKE_C_COMPILER": "clang-cl",
+        "CMAKE_CXX_COMPILER": "clang-cl"
       }
     },
     {

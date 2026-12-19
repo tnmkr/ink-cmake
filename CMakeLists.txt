@@ -2,7 +2,7 @@
 
 cmake_minimum_required(VERSION 3.28)
 
-project(ink VERSION 1.1.0 LANGUAGES CXX)
+project(ink VERSION 1.1.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -28,6 +28,19 @@ if (INK_BUILD_TESTS)
     EXCLUDE_FROM_ALL
   )
   FetchContent_MakeAvailable(googletest)
+
+  # GoogleTest 1.17 compiled as C++20 triggers clang 22's new
+  # -Wcharacter-conversion warning, which GoogleTest's own -Werror turns into
+  # an error. Compile only GoogleTest/GoogleMock at their C++17 baseline; Ink
+  # targets remain C++20.
+  foreach(gtest_target IN ITEMS gtest gtest_main gmock gmock_main)
+    if(TARGET ${gtest_target})
+      set_target_properties(${gtest_target} PROPERTIES
+        CXX_STANDARD 17
+        CXX_STANDARD_REQUIRED ON
+      )
+    endif()
+  endforeach()
 endif()
 
 set(ABSL_BUILD_TESTING OFF CACHE BOOL "Build Abseil's own tests" FORCE)
@@ -47,8 +60,25 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(absl)
 
+FetchContent_Declare(
+  libtess2
+  GIT_REPOSITORY https://github.com/memononen/libtess2.git
+  GIT_TAG 446bae6dfb4c3efb43cb2764379574dcb4f0ee6c
+)
+FetchContent_MakeAvailable(libtess2)
+
+# MSVC and clang-cl report __cplusplus as 199711L unless /Zc:__cplusplus is
+# passed. Ink's headers use __cplusplus to select C++20 standard-library
+# facilities.
+if(MSVC OR (CMAKE_CXX_COMPILER_ID STREQUAL "Clang" AND
+            CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC"))
+  add_compile_options("$<$<COMPILE_LANGUAGE:CXX>:/Zc:__cplusplus>")
+endif()
+
+add_subdirectory(cmake/libtess2)
 add_subdirectory(ink/types)
 add_subdirectory(ink/color)
+add_subdirectory(ink/geometry)
 
 if(INK_BUILD_TESTS)
   add_executable(ink_cmake_smoke_test tests/smoke_test.cc)
