@@ -83,6 +83,8 @@ add_subdirectory(ink/strokes/input)
 add_subdirectory(ink/brush)
 add_subdirectory(ink/strokes/internal)
 add_subdirectory(ink/strokes)
+add_subdirectory(ink/rendering/common)
+add_subdirectory(ink/rendering/opengl)
 
 if(INK_BUILD_TESTS)
   add_executable(ink_cmake_smoke_test tests/smoke_test.cc)

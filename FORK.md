@@ -162,6 +162,23 @@ will be excluded.
   `ink/rendering/opengl/StrokeShader_fragment.glsl.string`. Normal CMake builds
   never invoke Cargo or Naga. `.gitignore` ignores
   `tools/wgsl_to_glsl_naga/target/`.
+  - Ported `ink/rendering/common` as a combined `ink::rendering_common` target
+  (`stroke_attribute_helpers`, `tiling_texture_transform`,
+  `wgsl_shader_helpers`) with upstream GoogleTest tests
+  `tiling_texture_transform_test.cc` and `wgsl_shader_helpers_test.cc` used
+  unchanged. Windows clang-cl CTest run after 8A: 92/92 passed.
+- Ported the non-JNI `ink/rendering/opengl` sources as a combined
+  `ink::rendering_opengl` target (`embedded_shaders.h`, `gl_functions`,
+  `gl_pipeline_resources`, `opengl_renderer`, `opengl_texture_store`,
+  `scoped_gl_state`, `shader_uniforms`); `opengl_renderer_native.{h,cc}` and
+  `opengl_renderer_jni.cc` are excluded. The checked-in
+  `StrokeShader_{vertex,fragment}.glsl.string` files are included directly via
+  the project include root, with no CMake or Cargo invocation at build time.
+  `gl_functions.cc` links `${CMAKE_DL_LIBS}` where needed for dynamic GL symbol
+  lookup on Linux/Android and uses the test resolver or returns not-found on
+  Windows. Upstream `gl_functions_test.cc`, `opengl_texture_store_test.cc`, and
+  `shader_uniforms_test.cc` are used unchanged. Windows clang-cl CTest run
+  after Step 8: 95/95 passed.
 
 ## License
 
