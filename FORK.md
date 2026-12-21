@@ -18,8 +18,9 @@ separate project and is not part of this repository.
 
 Provide a CMake-only build (CMake >= 3.28, C++20, Ninja, CMakePresets.json) for
 the Ink subset below, without requiring any Bazel command to configure, build,
-or test the fork. CMake files are added alongside upstream's Bazel files first;
-cleanup of Bazel-only files is deferred until the CMake build is green.
+or test the fork. Upstream Bazel build files are intentionally kept alongside
+the CMake files to keep upstream merges clean; no Bazel command is required to
+configure, build, or test the fork.
 
 ## Verified v1 scope (at the base commit)
 
