@@ -81,6 +81,7 @@ add_subdirectory(ink/color)
 add_subdirectory(ink/geometry)
 add_subdirectory(ink/strokes/input)
 add_subdirectory(ink/brush)
+add_subdirectory(ink/strokes/internal)
 
 if(INK_BUILD_TESTS)
   add_executable(ink_cmake_smoke_test tests/smoke_test.cc)
