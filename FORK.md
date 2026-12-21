@@ -42,8 +42,10 @@ Kept production packages:
 Shader inputs kept from `ink/rendering/webgpu`:
 
 - `ink/rendering/webgpu/StrokeShader.wgsl`
-- the conversion logic in `ink/rendering/webgpu/wgsl_to_glsl_naga.rs`, to be
-  adapted into a small standalone Rust tool (not part of normal CMake builds)
+- the conversion logic from `ink/rendering/webgpu/wgsl_to_glsl_naga.rs`,
+  adapted into the standalone Cargo tool `tools/wgsl_to_glsl_naga` (not part
+  of normal CMake builds); its generated GLSL outputs and raw-string wrappers
+  are checked in
 
 Dropped from the build:
 
@@ -71,7 +73,7 @@ will be excluded.
   (shader regeneration only)
 - Windows compiler baseline: clang-cl 22.1.6 with the MSVC toolchain/environment
 - Android compile-check NDK: `27.0.12077973`
-- Linux verification: deferred (WSL or CI); required before v1 is complete
+- Linux verification: deferred for now (WSL or CI); not yet run
 
 ## Fork modifications
 
@@ -179,6 +181,14 @@ will be excluded.
   Windows. Upstream `gl_functions_test.cc`, `opengl_texture_store_test.cc`, and
   `shader_uniforms_test.cc` are used unchanged. Windows clang-cl CTest run
   after Step 8: 95/95 passed.
+
+- Added `android-arm64` configure and build presets for Android arm64-v8a
+  cross-compilation (`ANDROID_ABI=arm64-v8a`, `ANDROID_PLATFORM=android-21`,
+  `INK_BUILD_TESTS=OFF`, toolchain from `ANDROID_NDK_HOME`). Verified with NDK
+  `27.0.12077973`: the production build completed all 391 targets and produced
+  arm64-v8a static libraries for every kept Ink target.
+- Linux build/test verification is deferred for now. Windows clang-cl CTest
+  remains 95/95 passed after Step 8.
 
 ## License
 
