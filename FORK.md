@@ -148,6 +148,21 @@ will be excluded.
   remains untouched. `stroke_benchmark` is excluded. Windows clang-cl CTest
   run after Step 6: 90/90 passed.
 
+- Added the standalone Rust shader tool `tools/wgsl_to_glsl_naga` (Cargo,
+  edition 2021, pinned `naga = "=31.0.1"` with `glsl-out` and `wgsl-in`, no
+  default features; `Cargo.lock` committed). `src/main.rs` adapts
+  `ink/rendering/webgpu/wgsl_to_glsl_naga.rs` with the same CLI and unit test,
+  plus an optional `--raw-string` flag that emits the upstream-style
+  `R"glsl(...)glsl"` raw-string literal directly. Generated Naga GLSL ES 3.00
+  outputs are checked in at
+  `ink/rendering/webgpu/StrokeShader_vertex.glsl` and
+  `ink/rendering/webgpu/StrokeShader_fragment.glsl`; raw-string wrappers are
+  checked in at
+  `ink/rendering/opengl/StrokeShader_vertex.glsl.string` and
+  `ink/rendering/opengl/StrokeShader_fragment.glsl.string`. Normal CMake builds
+  never invoke Cargo or Naga. `.gitignore` ignores
+  `tools/wgsl_to_glsl_naga/target/`.
+
 ## License
 
 Upstream Ink is licensed under the Apache License, Version 2.0. See `LICENSE`.

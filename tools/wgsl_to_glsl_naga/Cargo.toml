@@ -1,0 +1,12 @@
+[package]
+name = "wgsl_to_glsl_naga"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[[bin]]
+name = "wgsl_to_glsl_naga"
+path = "src/main.rs"
+
+[dependencies]
+naga = { version = "=31.0.1", default-features = false, features = ["glsl-out", "wgsl-in"] }

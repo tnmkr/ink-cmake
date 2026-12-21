@@ -6,3 +6,6 @@ MODULE.bazel.lock
 
 # CMake build trees
 /build/
+
+# Rust shader-tool build output
+/tools/wgsl_to_glsl_naga/target/
