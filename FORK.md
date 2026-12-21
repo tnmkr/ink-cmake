@@ -108,6 +108,18 @@ will be excluded.
   fork-owned `*_cmake_test.cc` copies with FuzzTest cases and helpers removed.
   Tests requiring storage/protobuf test helpers, FuzzTest, or benchmarks are
   excluded.
+- Added the minimal `ink::strokes_input` target for
+  `ink/strokes/input/stroke_input.{h,cc}` as a prerequisite for
+  `ink::brush`; the remaining `ink/strokes` targets are added with the strokes
+  package.
+- Ported `ink/brush` (excluding JNI and FuzzTest helpers) as a combined
+  `ink::brush` target. Upstream `brush_test.cc`, `brush_tip_test.cc`, and
+  `stock_brushes_test.cc` are used unchanged; fork-owned `*_cmake_test.cc`
+  copies of the six mixed GoogleTest/FuzzTest files omit FuzzTest cases and
+  helpers. Test helpers `ink::brush_type_matchers` and
+  `ink::brush_stock_brushes_test_params` are built only when
+  `INK_BUILD_TESTS=ON`; `fuzz_domains_test.cc` and `fuzz_domains.*` are
+  excluded. Windows clang-cl CTest run: 45/45 passed.
 ## License
 
 Upstream Ink is licensed under the Apache License, Version 2.0. See `LICENSE`.
