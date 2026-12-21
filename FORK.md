@@ -14,8 +14,6 @@ separate project and is not part of this repository.
 - Fork branch: `cmake`
 - Fork status: local only (no personal GitHub remote configured)
 
-No upstream source or test file at the base commit has been modified.
-
 ## Fork goal
 
 Provide a CMake-only build (CMake >= 3.28, C++20, Ninja, CMakePresets.json) for
@@ -120,6 +118,12 @@ will be excluded.
   `ink::brush_stock_brushes_test_params` are built only when
   `INK_BUILD_TESTS=ON`; `fuzz_domains_test.cc` and `fuzz_domains.*` are
   excluded. Windows clang-cl CTest run: 45/45 passed.
+
+- `ink/strokes/internal/noise_generator.cc`: replaced
+  `std::uniform_real_distribution<float>` with an explicit
+  `std::minstd_rand`-to-`[0, 1)` float conversion so the generated noise
+  sequence is identical across standard libraries (MSVC STL and libstdc++)
+  and matches the upstream golden test.
 ## License
 
 Upstream Ink is licensed under the Apache License, Version 2.0. See `LICENSE`.

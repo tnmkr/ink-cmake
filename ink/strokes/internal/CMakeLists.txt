@@ -65,3 +65,163 @@ target_link_libraries(ink_strokes_internal
     absl::status
     absl::strings
 )
+
+if(INK_BUILD_TESTS)
+  add_library(ink_strokes_internal_type_matchers STATIC
+    type_matchers.cc
+    type_matchers.h
+  )
+  add_library(ink::strokes_internal_type_matchers ALIAS ink_strokes_internal_type_matchers)
+  target_link_libraries(ink_strokes_internal_type_matchers
+    PUBLIC
+      absl::inlined_vector
+      absl::strings
+      GTest::gmock
+      ink::geometry
+      ink::geometry_internal_test_matchers
+      ink::geometry_test_matchers
+      ink::strokes_internal
+      ink::types
+      ink::types_test_matchers
+  )
+
+  function(ink_add_strokes_internal_test target source)
+    add_executable(${target} ${source})
+    target_link_libraries(${target}
+      PRIVATE
+        GTest::gmock_main
+        ink::strokes_internal
+        ${ARGN}
+    )
+    add_test(NAME ${target} COMMAND ${target})
+  endfunction()
+
+  # Pure GoogleTest tests (upstream sources unchanged).
+  ink_add_strokes_internal_test(ink_strokes_internal_mutable_multi_mesh_test mutable_multi_mesh_test.cc
+    absl::status_matchers
+    absl::statusor
+    ink::geometry
+    ink::geometry_test_matchers
+    ink::types
+  )
+  ink_add_strokes_internal_test(ink_strokes_internal_stroke_shape_update_test stroke_shape_update_test.cc
+    ink::geometry
+    ink::geometry_test_matchers
+  )
+  ink_add_strokes_internal_test(ink_strokes_internal_modeled_stroke_input_test modeled_stroke_input_test.cc
+    ink::geometry
+    ink::geometry_test_matchers
+    ink::strokes_internal_type_matchers
+    ink::types
+    ink::types_test_matchers
+  )
+  ink_add_strokes_internal_test(ink_strokes_internal_brush_tip_modeler_helpers_test brush_tip_modeler_helpers_test.cc
+    absl::span
+    ink::brush
+    ink::geometry
+    ink::geometry_test_matchers
+    ink::strokes_input
+    ink::strokes_internal_type_matchers
+    ink::types
+    ink::types_test_matchers
+  )
+  ink_add_strokes_internal_test(ink_strokes_internal_circular_extrusion_helpers_test circular_extrusion_helpers_test.cc
+    ink::geometry
+    ink::geometry_test_matchers
+  )
+  ink_add_strokes_internal_test(ink_strokes_internal_brush_tip_extrusion_test brush_tip_extrusion_test.cc
+    ink::geometry
+  )
+  ink_add_strokes_internal_test(ink_strokes_internal_brush_tip_extruder_test brush_tip_extruder_test.cc
+    absl::span
+    absl::strings
+    ink::geometry
+    ink::geometry_test_matchers
+    ink::types
+  )
+  ink_add_strokes_internal_test(ink_strokes_internal_stroke_vertex_test stroke_vertex_test.cc
+    absl::status_matchers
+    absl::statusor
+    ink::geometry
+    ink::geometry_test_matchers
+    ink::types
+  )
+  ink_add_strokes_internal_test(ink_strokes_internal_stroke_outline_test stroke_outline_test.cc)
+  ink_add_strokes_internal_test(ink_strokes_internal_stroke_shape_builder_test stroke_shape_builder_test.cc
+    absl::status
+    absl::status_matchers
+    absl::statusor
+    ink::brush
+    ink::geometry
+    ink::geometry_test_matchers
+    ink::strokes_input
+    ink::types
+  )
+  ink_add_strokes_internal_test(ink_strokes_internal_rounded_polygon_test rounded_polygon_test.cc
+    absl::strings
+    ink::geometry
+    ink::geometry_test_matchers
+  )
+  ink_add_strokes_internal_test(ink_strokes_internal_constrain_brush_tip_extrusion_test constrain_brush_tip_extrusion_test.cc
+    ink::geometry
+    ink::strokes_internal_type_matchers
+  )
+  ink_add_strokes_internal_test(ink_strokes_internal_mesh_attribute_interpolation_test mesh_attribute_interpolation_test.cc
+    absl::status_matchers
+    absl::statusor
+    ink::geometry
+    ink::types
+  )
+  ink_add_strokes_internal_test(ink_strokes_internal_stroke_anti_aliasing_test stroke_anti_aliasing_test.cc
+    absl::absl_check
+    absl::flat_hash_map
+    absl::statusor
+    ink::geometry
+    ink::geometry_internal_test_matchers
+  )
+  ink_add_strokes_internal_test(ink_strokes_internal_stroke_segmentation_test stroke_segmentation_test.cc
+    absl::status_matchers
+    absl::statusor
+    ink::geometry
+    ink::geometry_test_matchers
+  )
+
+  # Mixed GoogleTest/FuzzTest files: fork-owned *_cmake_test.cc copies.
+  ink_add_strokes_internal_test(ink_strokes_internal_stroke_input_modeler_cmake_test stroke_input_modeler_cmake_test.cc
+    absl::absl_check
+    absl::status_matchers
+    absl::statusor
+    ink::brush
+    ink::geometry
+    ink::geometry_test_matchers
+    ink::strokes_input
+    ink::strokes_internal_type_matchers
+    ink::types
+    ink::types_test_matchers
+  )
+  ink_add_strokes_internal_test(ink_strokes_internal_brush_tip_state_cmake_test brush_tip_state_cmake_test.cc
+    ink::geometry
+    ink::geometry_test_matchers
+    ink::strokes_internal_type_matchers
+  )
+  ink_add_strokes_internal_test(ink_strokes_internal_brush_tip_modeler_cmake_test brush_tip_modeler_cmake_test.cc
+    ink::brush
+    ink::geometry
+    ink::geometry_test_matchers
+    ink::strokes_input
+    ink::strokes_internal_type_matchers
+    ink::types
+  )
+  ink_add_strokes_internal_test(ink_strokes_internal_easing_implementation_cmake_test easing_implementation_cmake_test.cc
+    absl::inlined_vector
+    ink::brush
+  )
+  ink_add_strokes_internal_test(ink_strokes_internal_noise_generator_cmake_test noise_generator_cmake_test.cc)
+  ink_add_strokes_internal_test(ink_strokes_internal_brush_tip_shape_cmake_test brush_tip_shape_cmake_test.cc
+    absl::span
+    absl::strings
+    ink::geometry
+    ink::geometry_internal_test_matchers
+    ink::geometry_test_matchers
+  )
+endif()

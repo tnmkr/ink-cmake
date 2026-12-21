@@ -22,6 +22,16 @@
 #include "ink/geometry/internal/lerp.h"
 
 namespace ink::strokes_internal {
+  namespace {
+    // `std::uniform_real_distribution` maps integer engine output to floats
+    // differently across standard libraries (libstdc++ vs. MSVC STL), so use an
+    // explicit conversion that keeps the noise sequence stable across platforms.
+    float NextUniformFloat(std::minstd_rand& prng) {
+      constexpr float kRange = static_cast<float>(
+          std::minstd_rand::max() - std::minstd_rand::min() + 1);
+      return static_cast<float>(prng() - std::minstd_rand::min()) / kRange;
+    }
+  }  // namespace
 
 NoiseGenerator::NoiseGenerator(uint64_t seed) : initial_seed_(seed) { Reset(); }
 
@@ -31,9 +41,8 @@ void NoiseGenerator::Reset() {
   std::seed_seq seq{initial_seed_ & 0xffffffff, initial_seed_ >> 32};
   prng_.seed(seq);
   progress_ = 0.0f;
-  std::uniform_real_distribution<float> distribution(0.0f, 1.0f);
-  prev_value_ = distribution(prng_);
-  next_value_ = distribution(prng_);
+  prev_value_ = NextUniformFloat(prng_);
+  next_value_ = NextUniformFloat(prng_);
 }
 
 float NoiseGenerator::CurrentOutputValue() const {
@@ -53,7 +62,6 @@ void NoiseGenerator::AdvanceInputBy(float advance_by) {
   // Whenever `progress_` rolls over 1, we need to generate the next lattice
   // value.
   if (progress_ >= 1.0f) {
-    std::uniform_real_distribution<float> distribution(0.0f, 1.0f);
     // If `progress_` rolls over 1 by more than 1, because we advanced the input
     // by a large number all at once, then we need to generate multiple new
     // lattice points; in theory, we should generate a new lattice point for
@@ -63,12 +71,12 @@ void NoiseGenerator::AdvanceInputBy(float advance_by) {
     // the CPU to a halt. So instead, we generate at most two new lattice
     // points, even if we're rolling past more than two integers.
     if (progress_ >= 2.0f) {
-      next_value_ = distribution(prng_);
+      next_value_ = NextUniformFloat(prng_);
     }
 
     prev_value_ = next_value_;
-    next_value_ = distribution(prng_);
-
+    next_value_ = NextUniformFloat(prng_);
+    
     // Set `progress_` equal to its fractional part (i.e. `progress_` mod 1).
     float unused;
     progress_ = std::modff(progress_, &unused);
