@@ -106,10 +106,14 @@ will be excluded.
   fork-owned `*_cmake_test.cc` copies with FuzzTest cases and helpers removed.
   Tests requiring storage/protobuf test helpers, FuzzTest, or benchmarks are
   excluded.
-- Added the minimal `ink::strokes_input` target for
-  `ink/strokes/input/stroke_input.{h,cc}` as a prerequisite for
-  `ink::brush`; the remaining `ink/strokes` targets are added with the strokes
-  package.
+- Ported `ink/strokes/input` as `ink::strokes_input` (including
+  `internal/stroke_input_validation_helpers`), with test helpers
+  `ink::strokes_input_type_matchers` and
+  `ink::strokes_input_synthetic_test_inputs`. Pure upstream tests are used
+  unchanged; mixed GoogleTest/FuzzTest files have fork-owned `*_cmake_test.cc`
+  copies with FuzzTest cases/helpers removed. `recorded_test_inputs`,
+  FuzzTest/benchmark targets, and tests needing storage/protobuf helpers are
+  excluded.
 - Ported `ink/brush` (excluding JNI and FuzzTest helpers) as a combined
   `ink::brush` target. Upstream `brush_test.cc`, `brush_tip_test.cc`, and
   `stock_brushes_test.cc` are used unchanged; fork-owned `*_cmake_test.cc`
@@ -124,6 +128,26 @@ will be excluded.
   `std::minstd_rand`-to-`[0, 1)` float conversion so the generated noise
   sequence is identical across standard libraries (MSVC STL and libstdc++)
   and matches the upstream golden test.
+- Ported `ink/strokes/internal` as one combined `ink::strokes_internal` target
+  covering its top-level sources, `brush_tip_extruder`, and
+  `stroke_input_modeler` (32 production `.cc` files; JNI excluded). Pure
+  upstream tests are used unchanged; mixed GoogleTest/FuzzTest files have
+  fork-owned `*_cmake_test.cc` copies with FuzzTest cases/helpers removed.
+  `stroke_subtraction_test`, benchmarks, `fuzz_domains.*`, and tests needing
+  storage/protobuf helpers are excluded. Windows clang-cl CTest run after 6B:
+  87/87 passed.
+- Ported top-level `ink/strokes` as `ink::strokes` (`stroke`,
+  `in_progress_stroke`, `stroke_paint_animation_clock`). Upstream
+  `in_progress_stroke_test.cc` and `stroke_paint_animation_clock_test.cc` are
+  used unchanged. `stroke_test.cc` has a fork-owned `stroke_cmake_test.cc`
+  copy with FuzzTest cases/helpers removed; the three pure test helpers it
+  needs from `ink/geometry:mesh_test_helpers` are provided by the fork-owned
+  `ink/geometry/mesh_test_helpers_cmake.cc` target
+  `ink::geometry_mesh_test_helpers`, avoiding the storage/protobuf `LoadMesh`
+  dependency of the upstream helper. Upstream `mesh_test_helpers.{h,cc}`
+  remains untouched. `stroke_benchmark` is excluded. Windows clang-cl CTest
+  run after Step 6: 90/90 passed.
+
 ## License
 
 Upstream Ink is licensed under the Apache License, Version 2.0. See `LICENSE`.

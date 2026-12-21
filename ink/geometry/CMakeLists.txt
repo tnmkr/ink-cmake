@@ -103,6 +103,17 @@ target_link_libraries(ink_geometry
 )
 
 if(INK_BUILD_TESTS)
+  add_library(ink_geometry_mesh_test_helpers STATIC
+    mesh_test_helpers_cmake.cc
+  )
+  add_library(ink::geometry_mesh_test_helpers ALIAS ink_geometry_mesh_test_helpers)
+  target_link_libraries(ink_geometry_mesh_test_helpers
+    PUBLIC
+      absl::absl_check
+      absl::statusor
+      ink::geometry
+  )
+
   add_library(ink_geometry_test_matchers STATIC
     type_matchers.cc
     type_matchers.h
